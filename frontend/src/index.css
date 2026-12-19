@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Graphite ramp (dark), one accent. Hairlines are the primary text colour at 8%. */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Consolas, monospace;
+
+  --color-side: #0f0f10;
+  --color-bg: #141415;
+  --color-card: #19191b;
+  --color-raised: #232325;
+  --color-line: rgb(237 237 237 / 0.08);
+  --color-line-strong: rgb(237 237 237 / 0.16);
+  --color-fg: #ededed;
+  --color-fg2: #a1a1a6;
+  --color-fg3: #85858b;
+
+  /* The lamp on a desk phone line. Used for selection, call state and the one number that matters. */
+  --color-accent: #e8a33d;
+  --color-pos: #4cc38a;
+  --color-neg: #e5484d;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg font-sans text-[14px] leading-5 text-fg antialiased;
+  color-scheme: dark;
+}
+::selection { background: rgb(232 163 61 / 0.3); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* One entrance per page: short fade and rise, staggered by --i. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 360ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+/* Line lamp: the signature detail. Steady = idle/connected, blinking = ringing. */
+@keyframes lamp { 50% { opacity: 0.25; } }
+.lamp-ring { animation: lamp 1s steps(2, jump-none) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .lamp-ring { animation: none; }
+}
+
+audio::-webkit-media-controls-panel { background: var(--color-raised); }
