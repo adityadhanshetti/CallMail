@@ -49,7 +49,7 @@ export default function AppLayout() {
     <div className="flex h-full flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col gap-1 border-b border-line bg-side px-3 py-3 md:w-[248px] md:border-b-0 md:border-r md:py-4">
         <div className="flex h-9 items-center justify-between px-2.5 md:mb-4">
-          <span className="text-[17px] font-medium leading-none tracking-[-0.01em]">Email Secretary</span>
+          <span className="flex flex-col gap-1"><span className="text-[17px] font-medium leading-none tracking-[-0.01em]">CallMail</span><span className="hidden text-[12px] leading-none text-fg3 md:block">Email Secretary</span></span>
           <span className="md:hidden"><UserButton userProfileMode="navigation" userProfileUrl="/profile" /></span>
         </div>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto md:flex-1 md:flex-col md:gap-0 md:overflow-visible">

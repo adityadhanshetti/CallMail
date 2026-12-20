@@ -43,6 +43,15 @@ export async function collectFacts(clerkUserId, { hours = 24, timezone = 'Asia/K
   return { stats, top, facts: factLines.join('\n'), sourceEmailIds: top.map((e) => e._id), hasSubstance: stats.important > 0 || pendingTasks > 0 };
 }
 
+/** Used when the model gives no usable text: still a correct, short briefing, built only from stored facts. */
+export function templateBriefing(data, period) {
+  const { stats, top } = data;
+  const parts = [`Good day! You received ${stats.total} emails ${period}, and ${stats.important} of them are important.`];
+  for (const e of top.slice(0, 2)) parts.push(`${orgOf(e)}: ${e.analysis.summary.replace(/[.!?]+$/, '')}.`);
+  if (stats.pendingTasks) parts.push(`You have ${stats.pendingTasks} pending ${stats.pendingTasks === 1 ? 'task' : 'tasks'}.`);
+  return parts.join(' ');
+}
+
 /**
  * Builds the <1 minute briefing. The LLM is called only when there is something worth saying;
  * otherwise a fixed template is used (zero tokens). Word budget is enforced deterministically.
@@ -56,7 +65,7 @@ export async function generateSummary(clerkUserId, { hours = 24, type = 'ON_DEMA
   if (!data.hasSubstance) {
     script = data.stats.total ? `Good day! You received ${data.stats.total} emails ${period}, and none of them need your attention. You have no pending tasks.` : emptyBriefing(period);
   } else {
-    const write = writer || createBriefingChain(createChatModel({ apiKey, model: prefs.ai?.model, temperature: 0.3 }), { maxWords });
+    const write = writer || createBriefingChain(createChatModel({ apiKey, model: prefs.ai?.model, temperature: 0.3 }), { maxWords, fallback: () => templateBriefing(data, period) });
     script = await write({ period, facts: data.facts, language: 'English' });
   }
   script = enforceWordLimit(script, maxWords);

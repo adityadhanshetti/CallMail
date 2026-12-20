@@ -18,7 +18,7 @@ function AuthLayout({ children }) {
   return (
     <div className="grid min-h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section className="hidden flex-col justify-between border-r border-line bg-side p-12 lg:flex">
-        <p className="text-[17px] font-medium leading-none tracking-[-0.01em]">Email Secretary</p>
+        <p className="text-[17px] font-medium leading-none tracking-[-0.01em]">CallMail Email Secretary</p>
         <div className="max-w-md">
           <h1 className="text-[44px] font-normal leading-[1.08] tracking-[-0.02em]">It reads your Gmail, then phones you the one minute that matters.</h1>
           <p className="mt-5 text-[16px] leading-6 text-fg2">Tasks and deadlines are pulled out of your inbox, and a short spoken briefing reaches your mobile at the time you choose.</p>

@@ -72,7 +72,7 @@ export default function PhoneForm({ prefs, submitLabel = 'Save', onSaved }) {
       <div className="rounded-xl border border-line bg-bg p-4">
         <label className="flex cursor-pointer items-start gap-3 text-[14px] text-fg2">
           <input type="checkbox" className="mt-0.5 size-4 accent-[#e8a33d]" checked={form.callConsent} onChange={(e) => set('callConsent')(e.target.checked)} />
-          <span>I agree that Email Secretary may call this number to read me email briefings. I can withdraw consent in Settings at any time.</span>
+          <span>I agree that CallMail Email Secretary may call this number to read me email briefings. I can withdraw consent in Settings at any time.</span>
         </label>
         {consentError && <p role="alert" className="mt-2 text-[12px] text-neg">{consentError}</p>}
       </div>

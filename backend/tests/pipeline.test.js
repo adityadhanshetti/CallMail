@@ -23,6 +23,16 @@ const goodAnalysis = {
 // Fake LangChain chat model: withStructuredOutput returns a runnable producing a canned object.
 const fakeModel = (obj) => ({ withStructuredOutput: () => RunnableLambda.from(async () => obj) });
 
+// Plain-text chat model (the briefing is free text, not JSON).
+const textModel = (...answers) => {
+  let i = 0;
+  return RunnableLambda.from(async () => {
+    const a = answers[Math.min(i++, answers.length - 1)];
+    if (a instanceof Error) throw a;
+    return a;
+  });
+};
+
 before(async () => {
   await mongoose.connect(process.env.MONGODB_URI);
   await Promise.all([Email.deleteMany({ clerkUserId: U }), Task.deleteMany({ clerkUserId: U }), mongoose.model('DailyReport').deleteMany({ clerkUserId: U }), UserPreference.deleteMany({ clerkUserId: U })]);
@@ -66,7 +76,7 @@ test('summary stays under the word budget even if the LLM rambles, and audio is 
   assert.equal(facts.stats.pendingTasks, 1);
 
   const ramble = Array.from({ length: 60 }, (_, i) => `This is a long sentence number ${i} that keeps going on.`).join(' ');
-  const writer = createBriefingChain(fakeModel({ script: ramble }), { maxWords: 110 });
+  const writer = createBriefingChain(textModel(ramble), { maxWords: 110 });
   const report = await generateSummary(U, { writer });
   assert.ok(report.wordCount <= 110, `got ${report.wordCount} words`);
   assert.equal(report.stats.important, 1);
@@ -93,4 +103,25 @@ test('with nothing important, no LLM call is made (zero token cost)', async () =
   await UserPreference.updateOne({ clerkUserId: U }, { $setOnInsert: { clerkUserId: U } }, { upsert: true });
   const report = await generateSummary(U, { writer });
   assert.ok(countWords(report.script) < 40);
+});
+
+test('briefing survives an empty or failing model answer (json_validate_failed): retries, then falls back', async () => {
+  const jsonFail = Object.assign(new Error('400 json_validate_failed'), { status: 400 });
+  const okText = 'Good day! You received three emails and one is important. Acme needs your reply about the interview.';
+  const fallback = () => 'Fallback briefing built from stored facts, so you still get a call that makes sense today.';
+  // First attempt fails, second works: model text is used.
+  assert.equal(await createBriefingChain(textModel(jsonFail, okText), { maxWords: 110, fallback })({ period: 'p', facts: 'f' }), okText);
+  // Empty then error: deterministic fallback is used instead of failing the request.
+  assert.equal(await createBriefingChain(textModel('', jsonFail), { maxWords: 110, fallback })({ period: 'p', facts: 'f' }), fallback());
+  // A bad key is not retried or hidden.
+  const badKey = Object.assign(new Error('401'), { status: 401 });
+  await assert.rejects(() => createBriefingChain(textModel(badKey), { maxWords: 110, fallback })({ period: 'p', facts: 'f' }), /401/);
+});
+
+test('email analysis retries once on an empty structured answer', async () => {
+  let calls = 0;
+  const flaky = { withStructuredOutput: () => RunnableLambda.from(async () => { if (calls++ === 0) throw Object.assign(new Error('json_validate_failed'), { status: 400 }); return goodAnalysis; }) };
+  const out = await createAnalyzeEmailChain(flaky)({ subject: 's', receivedAt: new Date(), bodyText: 'x' });
+  assert.equal(out.category, 'JOB_OPPORTUNITY');
+  assert.equal(calls, 2);
 });

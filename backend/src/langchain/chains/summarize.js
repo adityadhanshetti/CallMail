@@ -1,5 +1,5 @@
+import { StringOutputParser } from '@langchain/core/output_parsers';
 import { briefingPrompt } from '../prompts/index.js';
-import { briefingSchema } from '../schemas/analysis.js';
 
 export const countWords = (t) => (t.trim().match(/\S+/g) || []).length;
 
@@ -20,11 +20,23 @@ export function enforceWordLimit(text, maxWords) {
   return out || `${clean.split(/\s+/).slice(0, maxWords).join(' ')}.`;
 }
 
-export function createBriefingChain(model, { maxWords }) {
-  const chain = briefingPrompt.pipe(model.withStructuredOutput(briefingSchema, { name: 'briefing' }));
+/**
+ * The briefing is free text, so it is NOT requested as structured JSON: some Groq models return an
+ * empty answer in JSON mode ("json_validate_failed"). One retry, then the caller's fallback is used.
+ */
+export function createBriefingChain(model, { maxWords, fallback }) {
+  const chain = briefingPrompt.pipe(model).pipe(new StringOutputParser());
   return async function writeBriefing({ period, facts, language = 'English' }) {
-    const out = briefingSchema.parse(await chain.invoke({ period, facts, language, maxWords }));
-    return enforceWordLimit(out.script, maxWords);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const text = (await chain.invoke({ period, facts, language, maxWords })).trim();
+        if (countWords(text) >= 8) return enforceWordLimit(text, maxWords);
+      } catch (err) {
+        if (err?.status === 401 || err?.status === 429) throw err; // bad key / rate limit: retrying will not help
+      }
+    }
+    if (fallback) return enforceWordLimit(fallback(), maxWords);
+    throw new Error('The model returned no briefing');
   };
 }
 

@@ -14,15 +14,25 @@ export function createAnalyzeEmailChain(model) {
   const chain = analysisPrompt.pipe(structured);
 
   return async function analyzeEmail(email, { timezone = 'Asia/Kolkata' } = {}) {
-    const raw = await chain.invoke({
+    const input = {
       from: `${email.fromName || ''} <${email.fromEmail || ''}>`.trim(),
       subject: email.subject || '',
       receivedAt: new Date(email.receivedAt).toISOString(),
       timezone,
       attachments: (email.attachments || []).map((a) => a.filename).join(', ') || 'none',
       body: (email.bodyText || email.snippet || '').slice(0, BODY_LIMIT),
-    });
-    // Re-validate: never trust the provider to have enforced the schema.
-    return emailAnalysisSchema.parse(raw);
+    };
+    // Re-validate: never trust the provider to have enforced the schema. One retry covers the
+    // occasional empty answer in JSON mode ("json_validate_failed"); key and rate-limit errors are not retried.
+    let lastErr;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return emailAnalysisSchema.parse(await chain.invoke(input));
+      } catch (err) {
+        if (err?.status === 401 || err?.status === 429) throw err;
+        lastErr = err;
+      }
+    }
+    throw lastErr;
   };
 }

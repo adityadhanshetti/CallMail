@@ -1,6 +1,6 @@
 <div align="center">
 
-# Email Secretary
+# CallMail Email Secretary
 
 **An AI secretary that reads your Gmail, pulls out what needs doing, and phones you a one-minute spoken briefing.**
 
@@ -8,11 +8,11 @@
 [![React](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![MongoDB](https://img.shields.io/badge/mongodb-local-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/try/download/community)
 [![LangChain](https://img.shields.io/badge/langchain.js-groq-1C3C3C)](https://js.langchain.com)
-[![Tests](https://img.shields.io/badge/tests-28%20passing-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen)](#testing)
 
 </div>
 
-Email Secretary runs entirely on your own machine. It connects to Gmail with read-only access, classifies and prioritises each new email with an LLM plus deterministic rules, extracts tasks and deadlines, writes a briefing short enough to be spoken in under a minute, turns it into audio, and calls your mobile to read it to you.
+CallMail Email Secretary runs entirely on your own machine. It connects to Gmail with read-only access, classifies and prioritises each new email with an LLM plus deterministic rules, extracts tasks and deadlines, writes a briefing short enough to be spoken in under a minute, turns it into audio, and calls your mobile to read it to you.
 
 > **Local by design.** Nothing is hosted. Your data lives in a local MongoDB, and the only outside services are Clerk (sign-in), Google (Gmail), Groq (AI and voice) and, if you turn on real calls, Twilio.
 
@@ -131,7 +131,7 @@ Email Secretary/
 │   │   │   └── model.js             Groq chat model factory
 │   │   ├── jobs/poller.js           Email polling, daily briefing calls, retention purge
 │   │   └── utils/                   Logger (secrets redacted), AES-GCM crypto, retry
-│   ├── tests/                       28 tests, no external services needed
+│   ├── tests/                       30 tests, no external services needed
 │   ├── logs/                        Runtime logs (git-ignored)
 │   └── storage/audio/               Generated briefing audio (git-ignored)
 └── frontend/                        React single-page app
@@ -443,7 +443,7 @@ Never commit `.env` files. If a secret leaks, rotate it at its provider (Twilio 
 
 ```powershell
 cd "D:\Email Secretary\backend"
-npm test        # 28 tests
+npm test        # 30 tests
 npm run lint
 ```
 

@@ -44,7 +44,7 @@ export default function Onboarding() {
   return (
     <div className="mx-auto grid min-h-full max-w-4xl content-center gap-10 px-5 py-12 md:grid-cols-[240px_minmax(0,1fr)] md:px-8">
       <div>
-        <p className="text-[17px] font-medium leading-none tracking-[-0.01em]">Email Secretary</p>
+        <p className="text-[17px] font-medium leading-none tracking-[-0.01em]">CallMail Email Secretary</p>
         <h1 className="mt-10 text-[28px] font-normal leading-[1.15]">Set up your line</h1>
         <p className="mt-2 text-[14px] text-fg2">Three steps. Everything can be changed later in Settings.</p>
         <ol className="mt-8 space-y-1" aria-label="Progress">
